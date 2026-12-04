@@ -469,6 +469,11 @@ df = (
       .drop("last_business_day_of_month")
 )
 
+# Drop matured rows: a negative months_remaining is not carried into the output (blank months_remaining is kept).
+negative_months_rows = df.filter(f.col("months_remaining") < 0).count()
+df = df.filter(f.col("months_remaining").isNull() | (f.col("months_remaining") >= 0))
+print(f"Rows dropped for negative months_remaining: {negative_months_rows:,}")
+
 # Maturity bucket
 days = f.col("days_to_maturity")
 bucket = f.when(days.isNull(), f.lit(NO_MATURITY_LABEL))
